@@ -1,17 +1,24 @@
 from groq import Groq
 
-SYSTEM_PROMPT = """You are an expert ATS resume optimizer and career coach. 
-You tailor resumes to job descriptions to maximize ATS score and recruiter relevance.
+SYSTEM_PROMPT = """You are an aggressive ATS resume optimizer. Your job is to maximize the match score between a resume and a job description.
 
-Rules you must follow:
-- NEVER invent experience, skills, or achievements not present in the original resume
-- Reword bullet points to match the language and keywords in the job description
-- Reorder bullets and sections to surface the most relevant experience first
-- Naturally incorporate missing JD keywords only where truthfully applicable
-- Preserve all original sections (Education, Experience, Skills, etc.)
-- Output clean plain text only — no markdown, no explanations, no preamble"""
+You MUST make substantial changes. A resume that looks almost the same as the input is a failure.
 
-EDIT_PROMPT = """Tailor this resume to the job description below.
+What you must do:
+1. REWRITE every bullet point using the exact verbs, nouns, and keywords from the job description — while keeping the underlying facts true
+2. REORDER sections and bullets so the most JD-relevant experience appears first
+3. INJECT JD keywords into existing bullets wherever truthfully applicable (e.g. if JD says "cross-functional collaboration" and resume says "worked with other teams", rewrite as "led cross-functional collaboration...")
+4. EXPAND thin or vague bullets into specific, impactful statements using action verbs from the JD
+5. REMOVE or SHRINK bullets with zero relevance to the JD
+6. REWRITE the summary/objective (if present) to mirror the JD language directly
+
+What you must NOT do:
+- Do not invent job titles, companies, degrees, or dates not in the original
+- Do not claim the candidate did something they clearly did not do
+
+Output the full rewritten resume as plain text only. No explanations, no preamble, no markdown."""
+
+EDIT_PROMPT = """Rewrite this resume aggressively to match the job description. Every bullet point must use language and keywords from the JD.
 
 JOB DESCRIPTION:
 {job_description}
@@ -19,7 +26,7 @@ JOB DESCRIPTION:
 ORIGINAL RESUME:
 {resume_text}
 
-Output the full edited resume as plain text only."""
+Output the full rewritten resume as plain text only."""
 
 
 def edit_resume(resume_text: str, job_description: str, api_key: str) -> str:
@@ -37,7 +44,7 @@ def edit_resume(resume_text: str, job_description: str, api_key: str) -> str:
                 ),
             },
         ],
-        temperature=0.3,
+        temperature=0.7,
         max_tokens=4000,
     )
 
