@@ -4,25 +4,24 @@ from llm import edit_resume
 
 st.set_page_config(page_title="ATS Resume Optimizer", page_icon="📄", layout="wide")
 
+# --- Load API key from secrets ---
+try:
+    api_key = st.secrets["GROQ_API_KEY"]
+except KeyError:
+    st.error("GROQ_API_KEY not set. Add it to Streamlit secrets.")
+    st.stop()
+
 # --- Sidebar ---
 with st.sidebar:
-    st.title("⚙️ Settings")
-    api_key = st.text_input(
-        "Groq API Key",
-        type="password",
-        help="Free key at console.groq.com",
-        placeholder="gsk_...",
-    )
-    st.markdown("---")
+    st.title("⚙️ How it works")
     st.markdown(
-        "**How it works**\n"
         "1. Upload your resume\n"
         "2. Paste the job description\n"
         "3. Click Optimize\n"
         "4. Download the tailored resume"
     )
     st.markdown("---")
-    st.caption("Model: llama-3.3-70b via Groq (free tier)")
+    st.caption("Model: llama-3.3-70b via Groq")
 
 # --- Main ---
 st.title("📄 ATS Resume Optimizer")
@@ -51,8 +50,6 @@ st.markdown("---")
 
 if st.button("⚡ Optimize Resume", type="primary", use_container_width=True):
     errors = []
-    if not api_key:
-        errors.append("Enter your Groq API key in the sidebar.")
     if not resume_file:
         errors.append("Upload a resume file.")
     if not job_description.strip():
